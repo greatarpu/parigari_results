@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Performance Ledger</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/fixedcolumns/4.3.0/css/fixedColumns.bootstrap5.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f4f7f9;
+            padding: 25px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .table-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Red for Fail/Absent */
+        .text-fail {
+            color: #e74c3c !important;
+            font-weight: bold;
+        }
+
+        .text-absent {
+            color: #bda6a4 !important;
+            font-weight: 800;
+            font-style: italic;
+        }
+
+        /* Clickable Name Styling */
+        #performanceTable tbody td:first-child {
+            color: #0d6efd;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        #performanceTable tbody td:first-child:hover {
+            color: #0a58ca;
+            text-decoration: underline;
+        }
+
+        .rank-cell {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .no-rank {
+            color: #bdc3c7;
+            font-weight: normal;
+        }
+
+        thead {
+            background-color: #2c3e50;
+            color: white;
+        }
+
+        th,
+        td {
+            white-space: nowrap;
+        }
+
+        .medal-icon {
+            margin-left: 5px;
+            font-size: 1.1rem;
+            vertical-align: middle;
+            display: flex;
+            justify-content: center;
+        }
+
+        .gold-text {
+            color: #d4af37;
+        }
+
+        .silver-text {
+            color: #9da1aa;
+        }
+
+        .bronze-text {
+            color: #cd7f32;
+        }
+
+        /* Rank Banner Styles */
+        .rank-banner {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            height: 280px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .rank-banner::before {
+            content: "2025 TOPPERS";
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.7);
+            letter-spacing: 10px;
+            white-space: nowrap;
+        }
+
+        .topper-card {
+            text-align: center;
+            margin: 0 20px;
+            position: relative;
+        }
+
+        .rank-1 {
+            order: 2;
+            transform: translateY(-10px);
+        }
+
+        .rank-2 {
+            order: 1;
+        }
+
+        .rank-3 {
+            order: 3;
+        }
+
+        .topper-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #fff;
+            background: #eee;
+        }
+
+        .rank-1 .topper-img {
+            width: 100px;
+            height: 100px;
+            border-color: #fbbf24;
+        }
+
+        .medal-badge {
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #fff;
+            border: 2px solid #fff;
+        }
+
+        .rank-1 .medal-badge {
+            background: #fbbf24;
+            color: #2c3e50;
+        }
+
+        .rank-2 .medal-badge {
+            background: #cbd5e1;
+            color: #2c3e50;
+        }
+
+        .rank-3 .medal-badge {
+            background: #d97706;
+        }
+
+        .topper-name {
+            color: white;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .topper-score {
+            color: #94a3b8;
+            font-size: 0.75rem;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+        }
+
+        table.table-bordered.dataTable th:first-child,
+        table.table-bordered.dataTable th:first-child,
+        table.table-bordered.dataTable td:first-child,
+        table.table-bordered.dataTable td:first-child {
+            border-left-width: 0px;
+        }
+
+        div.dataTables_wrapper div.dataTables_paginate ul.pagination {
+            margin-top: 12px;
+        }
+
+       @media (max-width: 576px) {
+            .rank-banner {
+                height: 235px;
+            }
+
+            .topper-img {
+                width: 60px;
+                height: 60px;
+            }
+
+            .rank-1 .topper-img {
+                width: 80px;
+                height: 80px;
+            }
+
+            .rank-banner::before {
+                content: "2025 TOPPERS";
+                position: absolute;
+                top: 10px;
+                left: 50%;
+                transform: translateX(-50%);
+                font-size: 2rem;
+                font-weight: 900;
+                color: rgba(255, 255, 255, 0.7);
+                letter-spacing: 10px;
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="rank-banner">
+                <div class="topper-card rank-2">
+                    <div class="avatar-wrapper">
+                        <img src="prema.png" class="topper-img" alt="Prema">
+                        <div class="medal-badge">2</div>
+                    </div>
+                    <div class="topper-name">Prema</div>
+                    <span class="topper-score">72.01% Avg</span>
+                </div>
+                <div class="topper-card rank-1">
+                    <div class="avatar-wrapper">
+                        <img src="jaba.png" class="topper-img" alt="Jabamary">
+                        <div class="medal-badge">1</div>
+                    </div>
+                    <div class="topper-name">Jabamary</div>
+                    <span class="topper-score">73.47% Avg</span>
+                </div>
+                <div class="topper-card rank-3">
+                    <div class="avatar-wrapper">
+                        <img src="lilly.png" class="topper-img" alt="Lilly">
+                        <div class="medal-badge">3</div>
+                    </div>
+                    <div class="topper-name">Lilly</div>
+                    <span class="topper-score">68.53% Avg</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="row d-flex justify-content-between align-items-center mb-4">
+                <div class="col-sm-12 col-md-6">
+                    <h2 class="text-dark m-0">Parigari Bible Exam 2025</h2>
+                    <small class="text-muted">Click a name to view the individual Progress Card.</small>
+                </div>
+                <div class="col-sm-12 col-md-6 text-end">
+                    <span class="badge bg-danger">Fail/Absent: < 35%</span>
+                            <span class="badge bg-success">Pass: All Months ≥ 35%</span>
+                </div>
+            </div>
+
+            <table id="performanceTable" class="table table-bordered table-hover w-100">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Jan</th>
+                        <th>Feb</th>
+                        <th>Mar</th>
+                        <th>Apr</th>
+                        <th>May</th>
+                        <th>Jun</th>
+                        <th>Jul</th>
+                        <th>Aug</th>
+                        <th>Sep</th>
+                        <th>Oct</th>
+                        <th>Nov</th>
+                        <th>Dec</th>
+                        <th>Total Avg</th>
+                        <th>Rank</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Jabamary</td>
+                        <td>83.00%</td>
+                        <td>90.00%</td>
+                        <td>96.67%</td>
+                        <td>96.00%</td>
+                        <td>83.33%</td>
+                        <td>100.00%</td>
+                        <td>83.33%</td>
+                        <td>71.00%</td>
+                        <td>100.00%</td>
+                        <td>78.33%</td>
+                        <td>76.67%</td>
+                        <td>53.33%</td>
+                        <td>73.47%</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>Prema</td>
+                        <td>85.00%</td>
+                        <td>82.50%</td>
+                        <td>91.67%</td>
+                        <td>88.00%</td>
+                        <td>90.00%</td>
+                        <td>80.00%</td>
+                        <td>96.67%</td>
+                        <td>92.00%</td>
+                        <td>90.00%</td>
+                        <td>68.33%</td>
+                        <td>80.00%</td>
+                        <td>93.33%</td>
+                        <td>72.01%</td>
+                        <td>2</td>
+                    </tr>
+                    <tr>
+                        <td>Lilly</td>
+                        <td>69.00%</td>
+                        <td>75.00%</td>
+                        <td>100.00%</td>
+                        <td>88.00%</td>
+                        <td>93.33%</td>
+                        <td>80.00%</td>
+                        <td>73.33%</td>
+                        <td>82.00%</td>
+                        <td>86.67%</td>
+                        <td>75.00%</td>
+                        <td>91.67%</td>
+                        <td>90.00%</td>
+                        <td>68.53%</td>
+                        <td>3</td>
+                    </tr>
+                    <tr>
+                        <td>Jayasitha</td>
+                        <td>70.00%</td>
+                        <td>57.50%</td>
+                        <td>66.67%</td>
+                        <td>88.00%</td>
+                        <td>70%</td>
+                        <td>76.67%</td>
+                        <td>86.67%</td>
+                        <td>64.00%</td>
+                        <td>63.33%</td>
+                        <td>33.33%</td>
+                        <td>46.67%</td>
+                        <td>45.00%</td>
+                        <td>56.35%</td>
+                        <td>4</td>
+                    </tr>
+                    <tr>
+                        <td>Poorani</td>
+                        <td>82.00%</td>
+                        <td>35.00%</td>
+                        <td>96.67%</td>
+                        <td>76.00%</td>
+                        <td>50.00%</td>
+                        <td>63.33%</td>
+                        <td>63.33%</td>
+                        <td>64.00%</td>
+                        <td>66.67%</td>
+                        <td>53.33%</td>
+                        <td>73.33%</td>
+                        <td>56.67%</td>
+                        <td>54.19%</td>
+                        <td>5</td>
+                    </tr>
+                    <tr>
+                        <td>Suganthi</td>
+                        <td>49.00%</td>
+                        <td>30.00%</td>
+                        <td>66.67%</td>
+                        <td>92%</td>
+                        <td>53.33%</td>
+                        <td>73.33%</td>
+                        <td>70.00%</td>
+                        <td>71.00%</td>
+                        <td>73.33%</td>
+                        <td>60.00%</td>
+                        <td>76.67%</td>
+                        <td>63.33%</td>
+                        <td>53.22%</td>
+                        <td>6</td>
+                    </tr>
+                    <tr>
+                        <td>Janaki</td>
+                        <td>77.00%</td>
+                        <td>46.25%</td>
+                        <td>81.67%</td>
+                        <td>96.00%</td>
+                        <td>53.33%</td>
+                        <td>56.67%</td>
+                        <td>76.67%</td>
+                        <td>64.00%</td>
+                        <td>0%</td>
+                        <td>76.67%</td>
+                        <td>86.67%</td>
+                        <td>26.67%</td>
+                        <td>52.36%</td>
+                        <td>7</td>
+                    </tr>
+                    <tr>
+                        <td>Ebinezar Paul</td>
+                        <td>0%</td>
+                        <td>30.00%</td>
+                        <td>76.67%</td>
+                        <td>84.00%</td>
+                        <td>0%</td>
+                        <td>73.33%</td>
+                        <td>66.67%</td>
+                        <td>54.00%</td>
+                        <td>73.33%</td>
+                        <td>33.33%</td>
+                        <td>46.67%</td>
+                        <td>40.00%</td>
+                        <td>40.94%</td>
+                        <td>8</td>
+                    </tr>
+                    <tr>
+                        <td>Gaberial Joshu</td>
+                        <td>77.00%</td>
+                        <td>32.50%</td>
+                        <td>70.00%</td>
+                        <td>72.00%</td>
+                        <td>46.67%</td>
+                        <td>26.67%</td>
+                        <td>20.00%</td>
+                        <td>44.00%</td>
+                        <td>46.67%</td>
+                        <td>26.67%</td>
+                        <td>56.67%</td>
+                        <td>26.67%</td>
+                        <td>38.52%</td>
+                        <td>9</td>
+                    </tr>
+                    <tr>
+                        <td>Jency</td>
+                        <td>36.00%</td>
+                        <td>5.00%</td>
+                        <td>56.67%</td>
+                        <td>52.00%</td>
+                        <td>0%</td>
+                        <td>23.33%</td>
+                        <td>43.33%</td>
+                        <td>36.00%</td>
+                        <td>43.33%</td>
+                        <td>31.67%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>27.28%</td>
+                        <td>10</td>
+                    </tr>
+                    <tr>
+                        <td>Jerlin</td>
+                        <td>12.00%</td>
+                        <td>2.50%</td>
+                        <td>30.00%</td>
+                        <td>24.00%</td>
+                        <td>36.67%</td>
+                        <td>26.67%</td>
+                        <td>23.33%</td>
+                        <td>19.00%</td>
+                        <td>20.00%</td>
+                        <td>28.33%</td>
+                        <td>16.67%</td>
+                        <td>16.67%</td>
+                        <td>18.54%</td>
+                        <td>11</td>
+                    </tr>
+                    <tr>
+                        <td>David</td>
+                        <td>7.00%</td>
+                        <td>10.00%</td>
+                        <td>53.33%</td>
+                        <td>28.00%</td>
+                        <td>20.00%</td>
+                        <td>0%</td>
+                        <td>20.00%</td>
+                        <td>14.00%</td>
+                        <td>20.00%</td>
+                        <td>13.33%</td>
+                        <td>26.67%</td>
+                        <td>16.67%</td>
+                        <td>15.47%</td>
+                        <td>12</td>
+                    </tr>
+                    <tr>
+                        <td>Kevin Edward</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>30.00%</td>
+                        <td>60.00%</td>
+                        <td>53.33%</td>
+                        <td>21.67%</td>
+                        <td>65.00%</td>
+                        <td>30.00%</td>
+                        <td>13.75%</td>
+                        <td>13</td>
+                    </tr>
+                    <tr>
+                        <td>Hemimal</td>
+                        <td>36.00%</td>
+                        <td>0%</td>
+                        <td>60.00%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>8.00%</td>
+                        <td>14</td>
+                    </tr>
+                    <tr>
+                        <td>Johnmilton</td>
+                        <td>15.00%</td>
+                        <td>2.50%</td>
+                        <td>20.00%</td>
+                        <td>36.00%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>21.00%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>26.67%</td>
+                        <td>0%</td>
+                        <td>7.88%</td>
+                        <td>15</td>
+                    </tr>
+                    <tr>
+                        <td>Raja</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>36.67%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>3.06%</td>
+                        <td>16</td>
+                    </tr>
+                    <tr>
+                        <td>Nisha</td>
+                        <td>0%</td>
+                        <td>12.50%</td>
+                        <td>20.00%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>2.71%</td>
+                        <td>17</td>
+                    </tr>
+                    <tr>
+                        <td>Judah Edward</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>18.33%</td>
+                        <td>16.67%</td>
+                        <td>15.00%</td>
+                        <td>1.53%</td>
+                        <td>18</td>
+                    </tr>
+                    <tr>
+                        <td>Jenita</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>16.00%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>1.33%</td>
+                        <td>19</td>
+                    </tr>
+                    <tr>
+                        <td>Nandhakumar</td>
+                        <td>8.00%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0.67%</td>
+                        <td>20</td>
+                    </tr>
+                    <tr>
+                        <td>Gracy</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>6.00%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0%</td>
+                        <td>0.50%</td>
+                        <td>21</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal fade" id="progressModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title" id="modalStudentName">Student Progress Card</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row text-center mb-3">
+                        <div class="col-6">
+                            <small class="text-muted d-block">Overall Rank</small>
+                            <h3 id="statRank" class="fw-bold text-primary">-</h3>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block">Attendance</small>
+                            <h3 id="statAttended" class="fw-bold text-dark">-</h3>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row text-center mb-4">
+                        <div class="col-6 text-success">
+                            <small class="text-dark d-block">Pass Months</small>
+                            <h4 id="statPass" class="fw-bold">0</h4>
+                        </div>
+                        <div class="col-6 text-danger">
+                            <small class="text-dark d-block">Fail/ABS Months</small>
+                            <h4 id="statFail" class="fw-bold">0</h4>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-light rounded text-center">
+                        <h6 class="mb-3 text-muted fw-bold">MONTHLY PODIUM FINISHES</h6>
+                        <div class="row">
+                            <div class="col-4">
+                                <div class="fs-4">🥇</div>
+                                <div id="statGold" class="fw-bold">0</div>
+                                <small class="text-muted">1st</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="fs-4">🥈</div>
+                                <div id="statSilver" class="fw-bold">0</div>
+                                <small class="text-muted">2nd</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="fs-4">🥉</div>
+                                <div id="statBronze" class="fw-bold">0</div>
+                                <small class="text-muted">3rd</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/fixedcolumns/4.3.0/js/dataTables.fixedColumns.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            let passers = [];
+
+            // 1. Initial Processing: Mark Fails/Absents
+            $('#performanceTable tbody tr').each(function () {
+                let row = $(this);
+                let hasFailed = false;
+                let avgValue = parseFloat(row.find('td:eq(13)').text());
+
+                row.find('td').each(function (index) {
+                    if (index >= 1 && index <= 12) {
+                        let cellVal = $(this).text().trim();
+                        let numVal = parseFloat(cellVal);
+
+                        if (cellVal === "0%" || numVal === 0) {
+                            $(this).text("ABS").addClass("text-absent");
+                            hasFailed = true;
+                        } else if (!isNaN(numVal) && numVal < 35) {
+                            $(this).addClass("text-fail");
+                            hasFailed = true;
+                        }
+                    }
+                });
+
+                if (hasFailed) {
+                    row.find('td:last').html('<span class="no-rank">-</span>').attr('data-order', 999);
+                } else {
+                    passers.push({ row: row, avg: avgValue });
+                }
+            });
+
+            // 2. Re-rank Passers
+            passers.sort((a, b) => b.avg - a.avg);
+            passers.forEach((item, index) => {
+                item.row.find('td:last').html(index + 1).attr('data-order', index + 1);
+            });
+
+            // 3. Medal Logic
+            for (let col = 1; col <= 12; col++) {
+                let marks = [];
+                $('#performanceTable tbody tr').each(function () {
+                    let val = parseFloat($(this).find('td').eq(col).text());
+                    if (!isNaN(val) && val > 0) marks.push(val);
+                });
+
+                let uniqueSortedMarks = [...new Set(marks)].sort((a, b) => b - a);
+
+                $('#performanceTable tbody tr').each(function () {
+                    let cell = $(this).find('td').eq(col);
+                    let val = parseFloat(cell.text());
+                    if (val > 0) {
+                        if (val === uniqueSortedMarks[0]) cell.append(' <span class="medal-icon" title="1st Place">🥇</span>').addClass('gold-text');
+                        else if (val === uniqueSortedMarks[1]) cell.append(' <span class="medal-icon" title="2nd Place">🥈</span>').addClass('silver-text');
+                        else if (val === uniqueSortedMarks[2]) cell.append(' <span class="medal-icon" title="3rd Place">🥉</span>').addClass('bronze-text');
+                    }
+                });
+            }
+
+            // 4. Initialize DataTable
+            $('#performanceTable').DataTable({
+                "scrollX": true,
+                "fixedColumns": { left: 1 },
+                "order": [[14, "asc"]],
+                "columnDefs": [
+                    { "targets": "_all", "className": "dt-center" },
+                    { "targets": 14, "type": "num" },
+                    { "targets": Array.from(Array(13).keys()), "orderable": false }
+                ],
+                "pageLength": 25
+            });
+
+            // 5. Modal Click Logic
+            $('#performanceTable tbody').on('click', 'td:first-child', function () {
+                let row = $(this).closest('tr');
+                let name = $(this).text();
+                let rank = row.find('td:last').text();
+
+                let attended = 0, pass = 0, fail = 0;
+                let gold = 0, silver = 0, bronze = 0;
+
+                row.find('td').each(function (index) {
+                    if (index >= 1 && index <= 12) {
+                        let cell = $(this);
+                        let text = cell.text();
+                        let val = parseFloat(text);
+
+                        if (text.includes("ABS")) {
+                            fail++;
+                        } else {
+                            attended++;
+                            if (val >= 35) pass++;
+                            else fail++;
+                        }
+
+                        if (cell.find('.medal-icon[title="1st Place"]').length) gold++;
+                        if (cell.find('.medal-icon[title="2nd Place"]').length) silver++;
+                        if (cell.find('.medal-icon[title="3rd Place"]').length) bronze++;
+                    }
+                });
+
+                $('#modalStudentName').text(name + "'s Progress Card");
+                $('#statRank').text(rank);
+                $('#statAttended').text(attended + "/12");
+                $('#statPass').text(pass);
+                $('#statFail').text(fail);
+                $('#statGold').text(gold);
+                $('#statSilver').text(silver);
+                $('#statBronze').text(bronze);
+
+                let myModal = new bootstrap.Modal(document.getElementById('progressModal'));
+                myModal.show();
+            });
+        });
+    </script>
+</body>
+
+</html>
+

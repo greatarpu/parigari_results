@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parigari Bible Exam — Performance Ledger</title>
+
+    <!-- Google Fonts: Roboto Slab & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Slab:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5, Font Awesome, DataTables -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/fixedcolumns/4.3.0/css/fixedColumns.bootstrap5.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-page: #f1f5f9;
+            --bg-card: #ffffff;
+            --navy-900: #0f172a;
+            --navy-800: #1e293b;
+            --navy-700: #334155;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --accent-blue: #2563eb;
+            --accent-blue-hover: #1d4ed8;
+            --gold: #fbbf24;
+            --gold-dark: #d4af37;
+            --silver: #cbd5e1;
+            --silver-dark: #94a3b8;
+            --bronze: #d97706;
+            --fail-text: #dc2626;
+            --fail-bg: #fef2f2;
+            --abs-text: #94a3b8;
+            --abs-bg: #f8fafc;
+            --pass-text: #15803d;
+            --pass-bg: #f0fdf4;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            padding: 24px 16px 40px;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            color: var(--text-main);
+        }
+
+        h1, h2, h3, .font-slab {
+            font-family: 'Roboto Slab', Georgia, serif;
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Year Tabs Styling */
+        .year-tabs-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .year-tabs {
+            background: var(--bg-card);
+            padding: 6px;
+            border-radius: 50px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            display: inline-flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .year-tab-btn {
+            border: none;
+            background: transparent;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 8px 26px;
+            border-radius: 50px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .year-tab-btn:hover {
+            background-color: #e2e8f0;
+            color: var(--navy-800);
+        }
+
+        .year-tab-btn.active {
+            background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-700) 100%);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.28);
+        }
+
+        /* Rank Banner & Pedestal Podium */
+        .rank-banner {
+            background: radial-gradient(circle at top center, #334155 0%, #1e293b 55%, #0f172a 100%);
+            min-height: 310px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 16px 0;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+        }
+
+        .rank-banner::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+            background-size: 22px 22px;
+            pointer-events: none;
+        }
+
+        .rank-banner-title {
+            font-family: 'Roboto Slab', serif;
+            font-size: 2.3rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.88);
+            letter-spacing: 8px;
+            text-align: center;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
+            margin-bottom: 14px;
+        }
+
+        .podium-stage {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 18px;
+            width: 100%;
+            max-width: 720px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .topper-card {
+            flex: 1;
+            max-width: 195px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .rank-1 { order: 2; }
+        .rank-2 { order: 1; }
+        .rank-3 { order: 3; }
+
+        .avatar-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .topper-img {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #fff;
+            background: #e2e8f0;
+        }
+
+        .rank-1 .topper-img {
+            width: 98px;
+            height: 98px;
+            border-color: var(--gold);
+            box-shadow: 0 0 22px rgba(251, 191, 36, 0.45);
+        }
+
+        .rank-2 .topper-img {
+            border-color: var(--silver);
+            box-shadow: 0 0 16px rgba(203, 213, 225, 0.35);
+        }
+
+        .rank-3 .topper-img {
+            border-color: var(--bronze);
+            box-shadow: 0 0 16px rgba(217, 119, 6, 0.35);
+        }
+
+        .avatar-fallback {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Roboto Slab', serif;
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: var(--navy-900);
+            border: 3px solid #fff;
+            background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%);
+        }
+
+        .rank-1 .avatar-fallback {
+            width: 98px;
+            height: 98px;
+            font-size: 1.9rem;
+            border-color: var(--gold);
+            background: linear-gradient(135deg, #fef3c7 0%, #fbbf24 100%);
+            box-shadow: 0 0 22px rgba(251, 191, 36, 0.45);
+        }
+
+        .rank-3 .avatar-fallback {
+            border-color: var(--bronze);
+            background: linear-gradient(135deg, #ffedd5 0%, #f59e0b 100%);
+        }
+
+        .medal-badge {
+            position: absolute;
+            bottom: -4px;
+            right: -4px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+            color: #fff;
+            border: 2px solid var(--navy-900);
+        }
+
+        .rank-1 .medal-badge { background: var(--gold); color: var(--navy-900); }
+        .rank-2 .medal-badge { background: var(--silver); color: var(--navy-900); }
+        .rank-3 .medal-badge { background: var(--bronze); color: #fff; }
+
+        .topper-name {
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 2px;
+        }
+
+        .topper-score {
+            color: #cbd5e1;
+            font-size: 0.78rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .pedestal {
+            width: 100%;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Roboto Slab', serif;
+            font-weight: 900;
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.35);
+            border-top: 2px solid rgba(255, 255, 255, 0.22);
+        }
+
+        .rank-1 .pedestal {
+            height: 78px;
+            background: linear-gradient(180deg, rgba(251, 191, 36, 0.32) 0%, rgba(251, 191, 36, 0.08) 100%);
+        }
+
+        .rank-2 .pedestal {
+            height: 54px;
+            background: linear-gradient(180deg, rgba(203, 213, 225, 0.24) 0%, rgba(203, 213, 225, 0.06) 100%);
+        }
+
+        .rank-3 .pedestal {
+            height: 40px;
+            background: linear-gradient(180deg, rgba(217, 119, 6, 0.28) 0%, rgba(217, 119, 6, 0.06) 100%);
+        }
+
+        /* Summary KPI Strip */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 16px 18px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .kpi-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+        }
+
+        .kpi-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--navy-900);
+            line-height: 1.2;
+        }
+
+        .kpi-sub {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        /* Table Card */
+        .table-card {
+            background: var(--bg-card);
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 5px 18px rgba(15, 23, 42, 0.06);
+            border: 1px solid var(--border-color);
+        }
+
+        .filter-pills {
+            display: inline-flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .filter-pill {
+            border: 1px solid var(--border-color);
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 5px 14px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        .filter-pill:hover {
+            background: #e2e8f0;
+            color: var(--navy-900);
+        }
+
+        .filter-pill.active {
+            background: var(--navy-800);
+            color: #fff;
+            border-color: var(--navy-800);
+        }
+
+        /* Cell Status Tints */
+        .text-fail {
+            color: var(--fail-text) !important;
+            background-color: var(--fail-bg) !important;
+            font-weight: 700;
+        }
+
+        .text-absent {
+            color: var(--abs-text) !important;
+            background-color: var(--abs-bg) !important;
+            font-weight: 700;
+            font-style: italic;
+            font-size: 0.82rem;
+        }
+
+        /* Clickable Name Styling */
+        #performanceTable tbody td:first-child {
+            color: var(--accent-blue);
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.15s;
+            background-color: #fff;
+        }
+
+        #performanceTable tbody td:first-child:hover {
+            color: var(--accent-blue-hover);
+            text-decoration: underline;
+        }
+
+        .no-rank {
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        thead {
+            background-color: var(--navy-800);
+            color: white;
+        }
+
+        th, td {
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .medal-icon {
+            display: block;
+            font-size: 0.95rem;
+            line-height: 1;
+            margin-top: 2px;
+        }
+
+        .gold-text { color: #b45309; font-weight: 700; }
+        .silver-text { color: #475569; font-weight: 700; }
+        .bronze-text { color: #9a3412; font-weight: 700; }
+
+        table.table-bordered.dataTable th:first-child,
+        table.table-bordered.dataTable td:first-child {
+            border-left-width: 0;
+        }
+
+        div.dataTables_wrapper div.dataTables_paginate ul.pagination {
+            margin-top: 14px;
+        }
+
+        /* Modal Enhancements */
+        .stat-box {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 8px;
+        }
+
+        .sparkline-box {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .yoy-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 10px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            margin-bottom: 6px;
+            font-size: 0.88rem;
+        }
+
+        .yoy-row.current-year {
+            border-color: #93c5fd;
+            background: #eff6ff;
+        }
+
+        /* Print styles for Progress Card */
+        @media print {
+            body * { visibility: hidden; }
+            #progressModal, #progressModal * { visibility: visible; }
+            #progressModal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                display: block !important;
+            }
+            .modal-header .btn-close, .modal-footer { display: none !important; }
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 992px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            body { padding: 12px 8px 28px; }
+            .rank-banner { min-height: 270px; padding-top: 16px; }
+            .rank-banner-title { font-size: 1.5rem; letter-spacing: 5px; }
+            .podium-stage { gap: 8px; }
+            .topper-img, .avatar-fallback { width: 58px; height: 58px; font-size: 1.2rem; }
+            .rank-1 .topper-img, .rank-1 .avatar-fallback { width: 74px; height: 74px; font-size: 1.5rem; }
+            .topper-name { font-size: 0.86rem; }
+            .topper-score { font-size: 0.7rem; }
+            .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .kpi-card { padding: 12px; gap: 10px; }
+            .kpi-icon { width: 36px; height: 36px; font-size: 0.95rem; }
+            .kpi-value { font-size: 1.15rem; }
+            .table-card { padding: 14px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid" style="max-width: 1400px;">
+        <!-- Year Switcher Tabs -->
+        <div class="year-tabs-wrapper">
+            <div class="year-tabs" id="yearTabs" role="tablist" aria-label="Select Exam Year"></div>
+        </div>
+
+        <!-- Dynamic Podium Banner -->
+        <div class="rank-banner" id="rankBanner">
+            <div class="rank-banner-title" id="bannerTitle">2026 TOPPERS</div>
+            <div class="podium-stage" id="toppersContainer"></div>
+        </div>
+
+        <!-- Summary KPI Strip -->
+        <div class="kpi-grid" id="kpiStrip">
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#eff6ff; color:#2563eb;"><i class="fa-solid fa-users"></i></div>
+                <div>
+                    <div class="kpi-label">Participants</div>
+                    <div class="kpi-value tabular-nums" id="kpiTotal">-</div>
+                    <div class="kpi-sub">Total entries</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#f0fdf4; color:#16a34a;"><i class="fa-solid fa-circle-check"></i></div>
+                <div>
+                    <div class="kpi-label">Qualifiers</div>
+                    <div class="kpi-value tabular-nums" id="kpiQualifiers">-</div>
+                    <div class="kpi-sub">All months ≥ 35%</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#fefce8; color:#ca8a04;"><i class="fa-solid fa-chart-line"></i></div>
+                <div>
+                    <div class="kpi-label">Class Average</div>
+                    <div class="kpi-value tabular-nums" id="kpiClassAvg">-</div>
+                    <div class="kpi-sub">Across all rows</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#fdf2f8; color:#db2777;"><i class="fa-solid fa-trophy"></i></div>
+                <div>
+                    <div class="kpi-label">Highest Month</div>
+                    <div class="kpi-value tabular-nums" id="kpiHighScore">-</div>
+                    <div class="kpi-sub" id="kpiHighDetail">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ledger Table Card -->
+        <div class="table-card">
+            <div class="row d-flex justify-content-between align-items-center mb-3 g-2">
+                <div class="col-12 col-md-6">
+                    <h2 class="text-dark m-0 fs-3" id="tableTitle">Parigari Bible Exam 2026</h2>
+                    <small class="text-muted">Click any participant's name to view their Progress Card &amp; multi-year trend.</small>
+                </div>
+                <div class="col-12 col-md-6 text-md-end d-flex flex-wrap gap-2 justify-content-md-end align-items-center">
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Fail: &lt; 35%</span>
+                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">ABS: 0%</span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Pass: All Months ≥ 35%</span>
+                </div>
+            </div>
+
+            <!-- Quick Filter Pills -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div class="filter-pills" id="filterPills" role="group" aria-label="Filter Participants">
+                    <button type="button" class="filter-pill active" data-filter="all">All</button>
+                    <button type="button" class="filter-pill" data-filter="ranked">Ranked Only</button>
+                    <button type="button" class="filter-pill" data-filter="top5">Top 5</button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table id="performanceTable" class="table table-bordered table-hover w-100 tabular-nums">
+                    <thead id="tableHead"></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upgraded Student Progress Card Modal -->
+    <div class="modal fade" id="progressModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 14px; overflow: hidden;">
+                <div class="modal-header bg-dark text-white">
+                    <div>
+                        <h5 class="modal-title font-slab mb-0" id="modalStudentName">Student Progress Card</h5>
+                        <small class="text-white-50" id="modalYearLabel">2026 Report</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <!-- Core Metrics -->
+                    <div class="row text-center g-2 mb-3">
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <small class="text-muted d-block">Overall Rank</small>
+                                <h4 id="statRank" class="fw-bold text-primary mb-0 tabular-nums">-</h4>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <small class="text-muted d-block">Year Avg</small>
+                                <h4 id="statAvg" class="fw-bold text-dark mb-0 tabular-nums">-</h4>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <small class="text-muted d-block">Attendance</small>
+                                <h4 id="statAttended" class="fw-bold text-dark mb-0 tabular-nums">-</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pass/Fail + Best/Lowest -->
+                    <div class="row text-center g-2 mb-3">
+                        <div class="col-3">
+                            <div class="stat-box">
+                                <small class="text-muted d-block">Pass</small>
+                                <strong id="statPass" class="text-success fs-5 tabular-nums">0</strong>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="stat-box">
+                                <small class="text-muted d-block">Fail/ABS</small>
+                                <strong id="statFail" class="text-danger fs-5 tabular-nums">0</strong>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="stat-box">
+                                <small class="text-muted d-block">Best</small>
+                                <strong id="statBest" class="text-primary fs-6 tabular-nums">-</strong>
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="stat-box">
+                                <small class="text-muted d-block">Lowest</small>
+                                <strong id="statLow" class="text-secondary fs-6 tabular-nums">-</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Monthly Trend Sparkline -->
+                    <div class="sparkline-box mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <small class="fw-bold text-muted text-uppercase">Monthly Score Trend</small>
+                            <small class="text-muted">Pass line: 35%</small>
+                        </div>
+                        <div id="sparklineContainer" class="w-100"></div>
+                    </div>
+
+                    <!-- Podium Finishes -->
+                    <div class="p-2 bg-light rounded-3 border text-center mb-3">
+                        <small class="text-muted fw-bold text-uppercase d-block mb-2">Monthly Podium Finishes</small>
+                        <div class="row">
+                            <div class="col-4">
+                                <div class="fs-5">🥇</div>
+                                <div id="statGold" class="fw-bold tabular-nums">0</div>
+                                <small class="text-muted">1st</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="fs-5">🥈</div>
+                                <div id="statSilver" class="fw-bold tabular-nums">0</div>
+                                <small class="text-muted">2nd</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="fs-5">🥉</div>
+                                <div id="statBronze" class="fw-bold tabular-nums">0</div>
+                                <small class="text-muted">3rd</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Multi-Year History -->
+                    <div id="yoySection" class="d-none">
+                        <small class="text-muted fw-bold text-uppercase d-block mb-2">Year-over-Year History</small>
+                        <div id="yoyContainer"></div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light py-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+                        <i class="fa-solid fa-print me-1"></i>Print / Save PDF
+                    </button>
+                    <button type="button" class="btn btn-dark btn-sm" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/fixedcolumns/4.3.0/js/dataTables.fixedColumns.min.js"></script>
+
+    <script>
+        /**
+         * Add new years here in the future (e.g. "2027": { ... }).
+         * Tabs are generated automatically from the keys of EXAM_DATA (sorted newest first).
+         */
+        const EXAM_DATA = {
+            "2026": {
+                title: "Parigari Bible Exam 2026",
+                bannerTitle: "2026 TOPPERS",
+                months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+                toppers: [
+                    { rank: 1, name: "Prema", score: "76.39% Avg", img: "prema.png" },
+                    { rank: 2, name: "Poorani", score: "71.14% Avg", img: "poorani.png" },
+                    { rank: 3, name: "Janaki", score: "69.72% Avg", img: "janaki.jpg" }
+                ],
+                rows: [
+                    { name: "Prema", scores: ["80.00%", "76.00%", "80.00%", "80.00%", "90.00%", "75.00%", "95.00%", "78.00%", "71.00%", "60.00%", "56.67%", "75.00%"], avg: "76.39%" },
+                    { name: "Poorani", scores: ["84.00%", "92.00%", "70.00%", "64.00%", "90.00%", "60.00%", "80.00%", "75.00%", "57.00%", "65.00%", "50.00%", "66.67%"], avg: "71.14%" },
+                    { name: "Janaki", scores: ["92.00%", "56.00%", "50.00%", "76.00%", "80.00%", "80.00%", "95.00%", "73.00%", "53.00%", "55.00%", "76.67%", "50.00%"], avg: "69.72%" },
+                    { name: "Lilly", scores: ["88.00%", "62.00%", "63.33%", "84.00%", "65.00%", "50.00%", "65.00%", "72.00%", "61.00%", "70.00%", "60.00%", "73.33%"], avg: "67.81%" },
+                    { name: "Suganthi", scores: ["44.00%", "20.00%", "56.67%", "38.00%", "70.00%", "60.00%", "80.00%", "65.00%", "64.00%", "55.00%", "56.67%", "53.33%"], avg: "55.22%" },
+                    { name: "Elakkiya", scores: ["30.00%", "64.00%", "56.67%", "50.00%", "65.00%", "70.00%", "55.00%", "46.00%", "38.00%", "45.00%", "20.00%", "0%"], avg: "44.97%" },
+                    { name: "Jaysitha", scores: ["38.00%", "44.00%", "43.33%", "4.00%", "65.00%", "45.00%", "45.00%", "48.00%", "38.00%", "65.00%", "63.33%", "40.00%"], avg: "44.89%" },
+                    { name: "Gaberial Joshua", scores: ["12.00%", "12.00%", "0.00%", "20.00%", "75.00%", "50.00%", "35.00%", "38.00%", "33.00%", "70.00%", "30.00%", "26.67%"], avg: "33.47%" },
+                    { name: "Kevin Edward", scores: ["32.00%", "12.00%", "50.00%", "42.00%", "0.00%", "35.00%", "55.00%", "0.00%", "0.00%", "55.00%", "41.67%", "36.67%"], avg: "29.95%" },
+                    { name: "Jenifer", scores: ["0.00%", "0.00%", "0.00%", "24.00%", "75.00%", "25.00%", "35.00%", "39.00%", "33.00%", "0.00%", "46.67%", "40.00%"], avg: "26.47%" },
+                    { name: "Jabamary", scores: ["84.00%", "56.00%", "63.33%", "44.00%", "50.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0%"], avg: "24.78%" },
+                    { name: "David", scores: ["16.00%", "24.00%", "16.67%", "12.00%", "0.00%", "35.00%", "45.00%", "0.00%", "0.00%", "45.00%", "16.67%", "26.67%"], avg: "19.75%" },
+                    { name: "Judah", scores: ["20.00%", "28.00%", "13.33%", "4.00%", "0.00%", "25.00%", "20.00%", "0.00%", "0.00%", "35.00%", "26.67%", "23.33%"], avg: "16.28%" },
+                    { name: "Jerlin", scores: ["16.00%", "0.00%", "16.67%", "6.00%", "0.00%", "30.00%", "25.00%", "0.00%", "0.00%", "55.00%", "13.33%", "20.00%"], avg: "15.17%" },
+                    { name: "Pattu Tharagan", scores: ["24.00%", "28.00%", "10.00%", "16.00%", "0.00%", "10.00%", "25.00%", "0.00%", "0.00%", "40.00%", "0.00%", "20.00%"], avg: "14.42%" },
+                    { name: "Kethzial Irudayaraj", scores: ["0.00%", "0.00%", "0.00%", "0.00%", "100.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0.00%"], avg: "8.33%" },
+                    { name: "Deborah", scores: ["0.00%", "0.00%", "0.00%", "0.00%", "90.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0.00%"], avg: "7.50%" },
+                    { name: "Ida Katherine", scores: ["8.00%", "36.00%", "0.00%", "0.00%", "0.00%", "0.00%", "25.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0.00%"], avg: "5.75%" },
+                    { name: "Sarath Kumar", scores: ["0.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0.00%", "60.00%", "0.00%", "0.00%"], avg: "5.00%" },
+                    { name: "Ramachandran", scores: ["0.00%", "0.00%", "0.00%", "34.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0.00%", "0.00%"], avg: "2.83%" }
+                ]
+            },
+            "2025": {
+                title: "Parigari Bible Exam 2025",
+                bannerTitle: "2025 TOPPERS",
+                months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+                toppers: [
+                    { rank: 1, name: "Jabamary", score: "73.47% Avg", img: "jaba.png" },
+                    { rank: 2, name: "Prema", score: "72.01% Avg", img: "prema.png" },
+                    { rank: 3, name: "Lilly", score: "68.53% Avg", img: "lilly.png" }
+                ],
+                rows: [
+                    { name: "Jabamary", scores: ["83.00%", "90.00%", "96.67%", "96.00%", "83.33%", "100.00%", "83.33%", "71.00%", "100.00%", "78.33%", "76.67%", "53.33%"], avg: "73.47%" },
+                    { name: "Prema", scores: ["85.00%", "82.50%", "91.67%", "88.00%", "90.00%", "80.00%", "96.67%", "92.00%", "90.00%", "68.33%", "80.00%", "93.33%"], avg: "72.01%" },
+                    { name: "Lilly", scores: ["69.00%", "75.00%", "100.00%", "88.00%", "93.33%", "80.00%", "73.33%", "82.00%", "86.67%", "75.00%", "91.67%", "90.00%"], avg: "68.53%" },
+                    { name: "Jayasitha", scores: ["70.00%", "57.50%", "66.67%", "88.00%", "70%", "76.67%", "86.67%", "64.00%", "63.33%", "33.33%", "46.67%", "45.00%"], avg: "56.35%" },
+                    { name: "Poorani", scores: ["82.00%", "35.00%", "96.67%", "76.00%", "50.00%", "63.33%", "63.33%", "64.00%", "66.67%", "53.33%", "73.33%", "56.67%"], avg: "54.19%" },
+                    { name: "Suganthi", scores: ["49.00%", "30.00%", "66.67%", "92%", "53.33%", "73.33%", "70.00%", "71.00%", "73.33%", "60.00%", "76.67%", "63.33%"], avg: "53.22%" },
+                    { name: "Janaki", scores: ["77.00%", "46.25%", "81.67%", "96.00%", "53.33%", "56.67%", "76.67%", "64.00%", "0%", "76.67%", "86.67%", "26.67%"], avg: "52.36%" },
+                    { name: "Ebinezar Paul", scores: ["0%", "30.00%", "76.67%", "84.00%", "0%", "73.33%", "66.67%", "54.00%", "73.33%", "33.33%", "46.67%", "40.00%"], avg: "40.94%" },
+                    { name: "Gaberial Joshu", scores: ["77.00%", "32.50%", "70.00%", "72.00%", "46.67%", "26.67%", "20.00%", "44.00%", "46.67%", "26.67%", "56.67%", "26.67%"], avg: "38.52%" },
+                    { name: "Jency", scores: ["36.00%", "5.00%", "56.67%", "52.00%", "0%", "23.33%", "43.33%", "36.00%", "43.33%", "31.67%", "0%", "0%"], avg: "27.28%" },
+                    { name: "Jerlin", scores: ["12.00%", "2.50%", "30.00%", "24.00%", "36.67%", "26.67%", "23.33%", "19.00%", "20.00%", "28.33%", "16.67%", "16.67%"], avg: "18.54%" },
+                    { name: "David", scores: ["7.00%", "10.00%", "53.33%", "28.00%", "20.00%", "0%", "20.00%", "14.00%", "20.00%", "13.33%", "26.67%", "16.67%"], avg: "15.47%" },
+                    { name: "Kevin Edward", scores: ["0%", "0%", "0%", "0%", "0%", "0%", "30.00%", "60.00%", "53.33%", "21.67%", "65.00%", "30.00%"], avg: "13.75%" },
+                    { name: "Hemimal", scores: ["36.00%", "0%", "60.00%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%"], avg: "8.00%" },
+                    { name: "Johnmilton", scores: ["15.00%", "2.50%", "20.00%", "36.00%", "0%", "0%", "0%", "21.00%", "0%", "0%", "26.67%", "0%"], avg: "7.88%" },
+                    { name: "Raja", scores: ["0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "36.67%", "0%", "0%"], avg: "3.06%" },
+                    { name: "Nisha", scores: ["0%", "12.50%", "20.00%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%"], avg: "2.71%" },
+                    { name: "Judah Edward", scores: ["0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "18.33%", "16.67%", "15.00%"], avg: "1.53%" },
+                    { name: "Jenita", scores: ["0%", "0%", "0%", "0%", "0%", "0%", "0%", "16.00%", "0%", "0%", "0%", "0%"], avg: "1.33%" },
+                    { name: "Nandhakumar", scores: ["8.00%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%"], avg: "0.67%" },
+                    { name: "Gracy", scores: ["0%", "0%", "0%", "0%", "0%", "0%", "0%", "6.00%", "0%", "0%", "0%", "0%"], avg: "0.50%" }
+                ]
+            },
+            "2024": {
+                title: "Parigari Bible Exam 2024",
+                bannerTitle: "2024 TOPPERS",
+                months: ["Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+                toppers: [
+                    { rank: 1, name: "Amsa", score: "94.80% Avg", img: "amsa.png" },
+                    { rank: 2, name: "Lilly", score: "75.06% Avg", img: "lilly.png" },
+                    { rank: 3, name: "Jabamary", score: "65.77% Avg", img: "jaba.png" }
+                ],
+                rows: [
+                    { name: "Sumitha", scores: ["15%", "22%", "35%", "16%", "0%", "0%", "0%", "0%", "0%", "0%", "0%"], avg: "8.00%" },
+                    { name: "Sinthu", scores: ["22.50%", "40%", "40%", "20%", "0%", "0%", "0%", "0%", "0%", "0%", "0%"], avg: "11.14%" },
+                    { name: "Yabesh", scores: ["22.50%", "0%", "45%", "20%", "0%", "0%", "0%", "0%", "0%", "0%", "0%"], avg: "7.95%" },
+                    { name: "Hemimal", scores: ["22.50%", "64%", "55%", "40%", "27.50%", "0%", "46%", "12.50%", "0%", "0%", "18%"], avg: "25.95%" },
+                    { name: "Nantha Kumar", scores: ["25%", "28%", "55%", "4%", "0%", "15%", "24%", "27.50%", "0%", "0%", "0%"], avg: "16.23%" },
+                    { name: "Ebenezer. V", scores: ["25%", "28%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%"], avg: "4.82%" },
+                    { name: "Jayasree", scores: ["25%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%"], avg: "2.27%" },
+                    { name: "Sujithra", scores: ["27.50%", "25%", "47.50%", "20%", "0%", "20%", "52%", "0%", "0%", "0%", "0%"], avg: "17.45%" },
+                    { name: "David", scores: ["30%", "0%", "35.00%", "20%", "0%", "12.50%", "10%", "32.50%", "20%", "12%", "4%"], avg: "16.00%" },
+                    { name: "Jayachandran", scores: ["36.25%", "48%", "0%", "0%", "0%", "0%", "0%", "0%", "40%", "0%", "0%"], avg: "11.30%" },
+                    { name: "Ebinezar Paul", scores: ["37.50%", "61%", "45%", "0%", "31.25%", "20%", "40%", "20%", "0%", "24%", "0%"], avg: "25.34%" },
+                    { name: "Nisha", scores: ["42.50%", "28%", "42.50%", "12%", "30%", "0%", "36%", "0%", "17.14%", "0%", "20%"], avg: "20.74%" },
+                    { name: "Dhanalakshmi", scores: ["45%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%"], avg: "4.09%" },
+                    { name: "Ramachandran", scores: ["47.50%", "0%", "0%", "52%", "80%", "0%", "0%", "0%", "0%", "0%", "0%"], avg: "16.32%" },
+                    { name: "Samraj", scores: ["50%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%"], avg: "4.55%" },
+                    { name: "Jerlin", scores: ["50%", "24%", "0%", "0%", "21.25%", "15%", "24%", "32.50%", "42.86%", "8%", "0%"], avg: "19.78%" },
+                    { name: "Jency", scores: ["55%", "34%", "32.50%", "0%", "26.25%", "12.50%", "12%", "35%", "11%", "0%", "32%"], avg: "22.75%" },
+                    { name: "Sekar", scores: ["57.50%", "58%", "0%", "0%", "0%", "0%", "0%", "0%", "34.29%", "0%", "0%"], avg: "13.62%" },
+                    { name: "Gabriel Joshua", scores: ["62.50%", "61%", "47.50%", "24%", "48.75%", "10%", "32%", "27.50%", "42.86%", "0%", "28%"], avg: "34.92%" },
+                    { name: "Prema", scores: ["65%", "0%", "65%", "0%", "72.50%", "47.50%", "48%", "55%", "65.71%", "56%", "76%"], avg: "50.06%" },
+                    { name: "Jaysitha", scores: ["65%", "60%", "47.50%", "52%", "73.75%", "31.25%", "92%", "27.50%", "75.71%", "76%", "72%"], avg: "61.16%" },
+                    { name: "John Milton", scores: ["67.50%", "55%", "57.50%", "28%", "31.75%", "22.50%", "8%", "22.50%", "20%", "20%", "20%"], avg: "32.07%" },
+                    { name: "Janaki", scores: ["67.50%", "62%", "47.50%", "48%", "53.75%", "33.75%", "76%", "52.50%", "80%", "68%", "72%"], avg: "60.09%" },
+                    { name: "Lilly", scores: ["72.50%", "70%", "72.50%", "80%", "70%", "63.75%", "88%", "70%", "82.86%", "72%", "84%"], avg: "75.06%" },
+                    { name: "Suganthi", scores: ["73.75%", "77%", "42.50%", "0%", "56.25%", "38.75%", "58%", "67.50%", "65.71%", "40%", "0%"], avg: "47.22%" },
+                    { name: "Jabamary", scores: ["77.50%", "57%", "65%", "40%", "60%", "81.25%", "90%", "35%", "85.71%", "64%", "68%"], avg: "65.77%" },
+                    { name: "Amsa", scores: ["77.50%", "97%", "95%", "100%", "95%", "91.25%", "96%", "95%", "100%", "100%", "96%"], avg: "94.80%" },
+                    { name: "Nagomi", scores: ["0%", "31%", "0%", "20%", "0%", "5%", "0%", "0%", "0%", "0%", "0%"], avg: "5.09%" },
+                    { name: "Ida Katherine", scores: ["0%", "28%", "32.50%", "16%", "0%", "27.50%", "0%", "0%", "0%", "28%", "0%"], avg: "12.00%" },
+                    { name: "Saroja", scores: ["0%", "0%", "25%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%"], avg: "2.27%" },
+                    { name: "Revanth", scores: ["0%", "0%", "47.50%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%"], avg: "4.32%" },
+                    { name: "Poorani", scores: ["0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "0%", "28%", "42%"], avg: "6.36%" }
+                ]
+            }
+        };
+
+        let dataTableInstance = null;
+        let currentYear = "2026";
+        let currentMonthCount = 12;
+        let activeFilter = "all";
+
+        // Normalize names for multi-year matching (handles slight spelling variations)
+        function normalizeName(name) {
+            const n = name.toLowerCase().replace(/[^a-z]/g, "");
+            if (n === "jayasitha" || n === "jaysitha") return "jaysitha";
+            if (n === "gaberialjoshu" || n === "gaberialjoshua" || n === "gabrieljoshua") return "gabrieljoshua";
+            if (n === "nanthakumar" || n === "nandhakumar") return "nandhakumar";
+            if (n === "johnmilton") return "johnmilton";
+            if (n === "judahedward" || n === "judah") return "judah";
+            return n;
+        }
+
+        function getInitials(name) {
+            return name.trim().split(/\s+/).slice(0, 2).map(w => w[0].toUpperCase()).join("");
+        }
+
+        // Custom DataTables filter for quick pills
+        $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+            if (settings.nTable.id !== "performanceTable") return true;
+            if (activeFilter === "all") return true;
+
+            const rankIdx = currentMonthCount + 2;
+            const rankText = (data[rankIdx] || "").replace(/<[^>]*>/g, "").trim();
+            const rankNum = parseInt(rankText, 10);
+
+            if (activeFilter === "ranked") {
+                return !isNaN(rankNum);
+            }
+            if (activeFilter === "top5") {
+                return !isNaN(rankNum) && rankNum <= 5;
+            }
+            return true;
+        });
+
+        function renderTabs(activeYear) {
+            const years = Object.keys(EXAM_DATA).sort((a, b) => Number(b) - Number(a));
+            const $tabs = $('#yearTabs').empty();
+
+            years.forEach(year => {
+                const $btn = $('<button>')
+                    .addClass('year-tab-btn')
+                    .toggleClass('active', year === activeYear)
+                    .attr('data-year', year)
+                    .attr('role', 'tab')
+                    .attr('aria-selected', year === activeYear)
+                    .text(year);
+                $tabs.append($btn);
+            });
+        }
+
+        function renderToppers(yearData) {
+            $('#bannerTitle').text(yearData.bannerTitle);
+            const $container = $('#toppersContainer').empty();
+
+            if (!yearData.toppers || yearData.toppers.length === 0) {
+                $container.html('<div class="text-white-50 pb-4">Toppers banner not configured for this year yet.</div>');
+                return;
+            }
+
+            yearData.toppers.forEach(t => {
+                const initials = getInitials(t.name);
+                const $card = $(`
+                    <div class="topper-card rank-${t.rank}">
+                        <div class="avatar-wrapper">
+                            <img src="${t.img}" class="topper-img" alt="${t.name}"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="avatar-fallback" style="display:none;">${initials}</div>
+                            <div class="medal-badge">${t.rank}</div>
+                        </div>
+                        <div class="topper-name">${t.name}</div>
+                        <span class="topper-score tabular-nums">${t.score}</span>
+                        <div class="pedestal">${t.rank}</div>
+                    </div>
+                `);
+                $container.append($card);
+            });
+        }
+
+        function updateKPIs(yearData, qualifiersCount) {
+            const total = yearData.rows.length;
+            let sumAvg = 0;
+            let maxScore = -1;
+            let maxInfo = "-";
+
+            yearData.rows.forEach(r => {
+                sumAvg += parseFloat(r.avg) || 0;
+                r.scores.forEach((s, idx) => {
+                    const v = parseFloat(s) || 0;
+                    if (v > maxScore) {
+                        maxScore = v;
+                        maxInfo = `${r.name} (${yearData.months[idx]})`;
+                    }
+                });
+            });
+
+            const classAvg = total > 0 ? (sumAvg / total).toFixed(2) + "%" : "0%";
+
+            $('#kpiTotal').text(total);
+            $('#kpiQualifiers').text(qualifiersCount);
+            $('#kpiClassAvg').text(classAvg);
+            $('#kpiHighScore').text(maxScore >= 0 ? maxScore.toFixed(0) + "%" : "-");
+            $('#kpiHighDetail').text(maxInfo);
+        }
+
+        function buildSparklineSVG(scores, months) {
+            const w = 380, h = 76, padX = 14, padY = 10;
+            const innerW = w - padX * 2;
+            const innerH = h - padY * 2;
+            const stepX = scores.length > 1 ? innerW / (scores.length - 1) : innerW;
+
+            const passY = padY + innerH * (1 - 35 / 100);
+            const points = scores.map((val, i) => {
+                const x = padX + i * stepX;
+                const y = padY + innerH * (1 - Math.min(100, Math.max(0, val)) / 100);
+                return { x, y, val, label: months[i] };
+            });
+
+            const polyline = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+            const dots = points.map(p => {
+                const color = p.val === 0 ? "#94a3b8" : (p.val < 35 ? "#dc2626" : "#2563eb");
+                return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="${color}"><title>${p.label}: ${p.val}%</title></circle>`;
+            }).join("");
+
+            return `
+                <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Monthly score trend">
+                    <line x1="${padX}" y1="${passY.toFixed(1)}" x2="${w - padX}" y2="${passY.toFixed(1)}"
+                          stroke="#fca5a5" stroke-width="1" stroke-dasharray="4 3" />
+                    <polyline fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" points="${polyline}" />
+                    ${dots}
+                </svg>
+            `;
+        }
+
+        function renderYoYHistory(studentName, selectedYear) {
+            const normTarget = normalizeName(studentName);
+            const years = Object.keys(EXAM_DATA).sort((a, b) => Number(a) - Number(b));
+            const matches = [];
+
+            years.forEach(yr => {
+                const found = EXAM_DATA[yr].rows.find(r => normalizeName(r.name) === normTarget);
+                if (found) {
+                    matches.push({ year: yr, avg: parseFloat(found.avg) || 0, avgText: found.avg });
+                }
+            });
+
+            if (matches.length <= 1) {
+                $('#yoySection').addClass('d-none');
+                return;
+            }
+
+            const $container = $('#yoyContainer').empty();
+            matches.forEach((m, idx) => {
+                let deltaHtml = '<span class="text-muted small">—</span>';
+                if (idx > 0) {
+                    const diff = m.avg - matches[idx - 1].avg;
+                    if (diff > 0.01) {
+                        deltaHtml = `<span class="text-success fw-semibold small">▲ +${diff.toFixed(2)}%</span>`;
+                    } else if (diff < -0.01) {
+                        deltaHtml = `<span class="text-danger fw-semibold small">▼ ${diff.toFixed(2)}%</span>`;
+                    } else {
+                        deltaHtml = `<span class="text-muted small">0.00%</span>`;
+                    }
+                }
+                const cls = m.year === selectedYear ? "yoy-row current-year" : "yoy-row";
+                $container.append(`
+                    <div class="${cls}">
+                        <span class="fw-bold">${m.year}</span>
+                        <span class="tabular-nums fw-semibold">${m.avgText}</span>
+                        ${deltaHtml}
+                    </div>
+                `);
+            });
+            $('#yoySection').removeClass('d-none');
+        }
+
+        function loadYear(year, updateHash = true) {
+            const yearData = EXAM_DATA[year];
+            if (!yearData) return;
+
+            currentYear = year;
+            currentMonthCount = yearData.months.length;
+            const avgColIndex = currentMonthCount + 1;
+            const rankColIndex = currentMonthCount + 2;
+
+            if (updateHash && window.location.hash !== `#${year}`) {
+                history.replaceState(null, "", `#${year}`);
+            }
+
+            // Update active tab UI
+            $('.year-tab-btn').removeClass('active').attr('aria-selected', 'false');
+            $(`.year-tab-btn[data-year="${year}"]`).addClass('active').attr('aria-selected', 'true');
+
+            // Reset quick filter pill to "All"
+            activeFilter = "all";
+            $('.filter-pill').removeClass('active');
+            $('.filter-pill[data-filter="all"]').addClass('active');
+
+            // Update banner & heading
+            renderToppers(yearData);
+            $('#tableTitle').text(yearData.title);
+
+            // Destroy existing DataTable before rebuilding DOM
+            if (dataTableInstance) {
+                dataTableInstance.destroy();
+                dataTableInstance = null;
+            }
+
+            // Build header
+            const headerCells = ['<th>Name</th>']
+                .concat(yearData.months.map(m => `<th>${m}</th>`))
+                .concat(['<th>Total Avg</th>', '<th>Rank</th>']);
+            $('#tableHead').html(`<tr>${headerCells.join('')}</tr>`);
+
+            // Build body
+            const $tbody = $('#tableBody').empty();
+            yearData.rows.forEach(r => {
+                const scoreCells = r.scores.map(s => `<td>${s}</td>`).join('');
+                $tbody.append(`<tr><td>${r.name}</td>${scoreCells}<td>${r.avg}</td><td>-</td></tr>`);
+            });
+
+            // 1. Mark Fails/Absents & identify passers
+            let passers = [];
+            $('#performanceTable tbody tr').each(function () {
+                let row = $(this);
+                let hasFailed = false;
+                let avgValue = parseFloat(row.find(`td:eq(${avgColIndex})`).text());
+
+                row.find('td').each(function (index) {
+                    if (index >= 1 && index <= currentMonthCount) {
+                        let cellVal = $(this).text().trim();
+                        let numVal = parseFloat(cellVal);
+
+                        if (cellVal === "0%" || numVal === 0) {
+                            $(this).text("ABS").addClass("text-absent");
+                            hasFailed = true;
+                        } else if (!isNaN(numVal) && numVal < 35) {
+                            $(this).addClass("text-fail");
+                            hasFailed = true;
+                        }
+                    }
+                });
+
+                if (hasFailed) {
+                    row.find('td:last').html('<span class="no-rank">-</span>').attr('data-order', 999);
+                } else {
+                    passers.push({ row: row, avg: avgValue });
+                }
+            });
+
+            // 2. Re-rank Passers
+            passers.sort((a, b) => b.avg - a.avg);
+            passers.forEach((item, index) => {
+                item.row.find('td:last').html(index + 1).attr('data-order', index + 1);
+            });
+
+            // 3. Monthly Podium Medal Logic
+            for (let col = 1; col <= currentMonthCount; col++) {
+                let marks = [];
+                $('#performanceTable tbody tr').each(function () {
+                    let val = parseFloat($(this).find('td').eq(col).text());
+                    if (!isNaN(val) && val > 0) marks.push(val);
+                });
+
+                let uniqueSortedMarks = [...new Set(marks)].sort((a, b) => b - a);
+
+                $('#performanceTable tbody tr').each(function () {
+                    let cell = $(this).find('td').eq(col);
+                    let val = parseFloat(cell.text());
+                    if (val > 0) {
+                        if (val === uniqueSortedMarks[0]) cell.append('<span class="medal-icon" title="1st Place">🥇</span>').addClass('gold-text');
+                        else if (val === uniqueSortedMarks[1]) cell.append('<span class="medal-icon" title="2nd Place">🥈</span>').addClass('silver-text');
+                        else if (val === uniqueSortedMarks[2]) cell.append('<span class="medal-icon" title="3rd Place">🥉</span>').addClass('bronze-text');
+                    }
+                });
+            }
+
+            // Update KPI cards
+            updateKPIs(yearData, passers.length);
+
+            // 4. Initialize DataTable
+            dataTableInstance = $('#performanceTable').DataTable({
+                "scrollX": true,
+                "fixedColumns": { left: 1 },
+                "order": [[rankColIndex, "asc"]],
+                "columnDefs": [
+                    { "targets": "_all", "className": "dt-center" },
+                    { "targets": rankColIndex, "type": "num" },
+                    { "targets": Array.from(Array(currentMonthCount + 1).keys()), "orderable": false }
+                ],
+                "pageLength": 25
+            });
+        }
+
+        $(document).ready(function () {
+            const hashYear = window.location.hash.replace("#", "");
+            const defaultYear = EXAM_DATA[hashYear] ? hashYear : "2026";
+            renderTabs(defaultYear);
+            loadYear(defaultYear, false);
+
+            // Tab switching
+            $('#yearTabs').on('click', '.year-tab-btn', function () {
+                const year = $(this).data('year').toString();
+                loadYear(year);
+            });
+
+            // Quick filter pills
+            $('#filterPills').on('click', '.filter-pill', function () {
+                activeFilter = $(this).data('filter');
+                $('.filter-pill').removeClass('active');
+                $(this).addClass('active');
+                if (dataTableInstance) dataTableInstance.draw();
+            });
+
+            // Progress Card Modal
+            $('#performanceTable tbody').on('click', 'td:first-child', function () {
+                let row = $(this).closest('tr');
+                let name = $(this).text().trim();
+                let rank = row.find('td:last').text().trim();
+                let avg = row.find(`td:eq(${currentMonthCount + 1})`).text().trim();
+                let yearData = EXAM_DATA[currentYear];
+
+                let attended = 0, pass = 0, fail = 0;
+                let gold = 0, silver = 0, bronze = 0;
+                let numericScores = [];
+                let best = -1, low = 101;
+
+                row.find('td').each(function (index) {
+                    if (index >= 1 && index <= currentMonthCount) {
+                        let cell = $(this);
+                        let text = cell.text();
+                        let val = parseFloat(text);
+
+                        if (text.includes("ABS")) {
+                            fail++;
+                            numericScores.push(0);
+                        } else {
+                            attended++;
+                            numericScores.push(val);
+                            if (val >= 35) pass++;
+                            else fail++;
+                            if (val > best) best = val;
+                            if (val < low) low = val;
+                        }
+
+                        if (cell.find('.medal-icon[title="1st Place"]').length) gold++;
+                        if (cell.find('.medal-icon[title="2nd Place"]').length) silver++;
+                        if (cell.find('.medal-icon[title="3rd Place"]').length) bronze++;
+                    }
+                });
+
+                $('#modalStudentName').text(name);
+                $('#modalYearLabel').text(`Parigari Bible Exam — ${currentYear} Progress Card`);
+                $('#statRank').text(rank);
+                $('#statAvg').text(avg);
+                $('#statAttended').text(attended + "/" + currentMonthCount);
+                $('#statPass').text(pass);
+                $('#statFail').text(fail);
+                $('#statBest').text(best >= 0 ? best.toFixed(0) + "%" : "-");
+                $('#statLow').text(low <= 100 ? low.toFixed(0) + "%" : "-");
+                $('#statGold').text(gold);
+                $('#statSilver').text(silver);
+                $('#statBronze').text(bronze);
+
+                $('#sparklineContainer').html(buildSparklineSVG(numericScores, yearData.months));
+                renderYoYHistory(name, currentYear);
+
+                let myModal = new bootstrap.Modal(document.getElementById('progressModal'));
+                myModal.show();
+            });
+        });
+    </script>
+</body>
+
+</html>
